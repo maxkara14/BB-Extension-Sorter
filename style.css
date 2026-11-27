@@ -1,43 +1,82 @@
 /* === РОДНЫЕ ПАПКИ В ИНТЕРФЕЙСЕ (ИДЕАЛЬНЫЙ ВИЗУАЛ) === */
 .bb-folder {
-    margin-bottom: 12px;
+    margin-bottom: 6px;
     border: 1px solid var(--SmartThemeBorderColor, rgba(255,255,255,0.1)) !important;
-    border-left: 4px solid var(--folder-color, #a855f7) !important;
     border-radius: 6px;
     background: rgba(0,0,0,0.15) !important;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    transition: box-shadow 0.2s;
     box-sizing: border-box !important;
     width: 100%;
 }
 
-.bb-folder:hover {
-    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
-}
-
-.bb-folder > .bb-folder-toggle {
-    background: var(--SmartThemeUserMessageColor, rgba(255,255,255,0.05)) !important;
-    border-radius: 5px; 
-    cursor: pointer;
-    padding: 12px 14px !important;
+.bb-folder > .bb-folder-header {
     display: flex;
     align-items: center;
-    border: none !important;
-    border-bottom: 1px solid transparent !important;
-    transition: background 0.2s, border-radius 0.2s;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    margin: 0 !important;
+    gap: 4px;
+    min-height: 44px;
+    padding-inline: 4px;
 }
 
-.bb-folder > .bb-folder-toggle:hover {
-    background: var(--SmartThemeHoverColor, rgba(255,255,255,0.1)) !important;
+.bb-folder-header > :is(.bb-folder-toggle, .bb-folder-edit-main) {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    margin: 0;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
 }
 
-.bb-folder.open > .bb-folder-toggle {
-    border-radius: 5px 5px 0 0 !important;
-    border-bottom: 1px solid var(--SmartThemeBorderColor, rgba(255,255,255,0.1)) !important;
-    background: linear-gradient(90deg, var(--SmartThemeUserMessageColor, rgba(255,255,255,0.05)), transparent) !important;
+.bb-folder-header > .bb-folder-toggle {
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+    text-align: start;
+}
+
+.bb-folder-header > :is(.bb-folder-toggle, .bb-folder-edit-main):hover {
+    background: var(--SmartThemeHoverColor, rgba(255,255,255,0.1));
+}
+
+.bb-folder-header > :is(button, input):focus-visible {
+    outline: 2px solid var(--SmartThemeQuoteColor, currentColor);
+    outline-offset: -2px;
+}
+
+.bb-folder.open > .bb-folder-header {
+    box-shadow: inset 0 -1px var(--SmartThemeBorderColor, rgba(255,255,255,0.1));
+}
+
+.bb-folder-icon {
+    color: var(--folder-color);
+}
+
+.bb-folder-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.bb-folder-count {
+    padding-inline: 5px;
+    border-radius: 4px;
+    background: var(--SmartThemeHoverColor, rgba(255,255,255,0.1));
+    font-size: 0.8em;
+    font-variant-numeric: tabular-nums;
+}
+
+.bb-folder-chevron {
+    font-size: 0.75em;
+}
+
+.bb-folder.open > .bb-folder-header .bb-folder-chevron {
+    transform: rotate(180deg);
 }
 
 .bb-folder-content {
@@ -68,6 +107,7 @@
     border: none;
     width: 18px;
     height: 18px;
+    flex: 0 0 auto;
     border-radius: 50%;
     cursor: pointer;
     overflow: hidden;
@@ -252,6 +292,14 @@
     transition: background 0.2s, min-height 0.2s;
 }
 
+.bb-light-folder-content:empty::before {
+    content: "Перетащите расширения сюда";
+    display: block;
+    font-size: 0.8em;
+    opacity: 0.75;
+    pointer-events: none;
+}
+
 body.bb-dragging-folder .bb-light-folder-content {
     pointer-events: none !important; 
     background: rgba(239, 68, 68, 0.05) !important; 
@@ -361,8 +409,8 @@ body.bb-dragging-ext .bb-light-folder-content {
 
 /* Родные папки на мобильных */
 @media (max-width: 768px) {
-    .bb-folder > .bb-folder-toggle {
-        padding: 10px 12px !important;
+    .bb-folder-header > .bb-folder-toggle {
+        min-height: 44px;
         font-size: 14px;
     }
 
@@ -388,9 +436,6 @@ body.bb-dragging-ext .bb-light-folder-content {
         justify-content: center;
     }
 
-    .bb-folder .inline-drawer-icon {
-        padding: 8px;
-    }
 }
 
 /* Фикс скролла на iOS/Chrome */

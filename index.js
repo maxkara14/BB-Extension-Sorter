@@ -273,13 +273,17 @@ function createFolderElement(name, color = '#a855f7') {
     
     const html = `
         <div class="inline-drawer bb-folder" data-name="${safeName}" style="--folder-color: ${safeColor};">
-            <div class="bb-folder-toggle inline-drawer-header">
-                <b class="bb-folder-title" style="color: var(--folder-color);">&#128193; ${safeName}</b>
-                <div style="margin-left:auto; display:flex; gap:12px; align-items:center;">
-                    <input type="color" class="bb-color-picker" value="${safeColor}" title="Изменить цвет">
-                    <i class="fa-solid fa-pen bb-folder-edit-main" title="Переименовать" style="cursor:pointer; color: var(--folder-color);"></i>
-                    <div class="inline-drawer-icon fa-solid fa-chevron-down down"></div>
-                </div>
+            <div class="bb-folder-header">
+                <button type="button" class="bb-folder-toggle" aria-expanded="false" title="${safeName}">
+                    <i class="fa-solid fa-folder bb-folder-icon" aria-hidden="true"></i>
+                    <span class="bb-folder-title">${safeName}</span>
+                    <span class="bb-folder-count" title="Расширений в папке">0</span>
+                    <i class="fa-solid fa-chevron-down bb-folder-chevron" aria-hidden="true"></i>
+                </button>
+                <input type="color" class="bb-color-picker" value="${safeColor}" title="Изменить цвет" aria-label="Изменить цвет папки">
+                <button type="button" class="bb-folder-edit-main" title="Переименовать" aria-label="Переименовать папку">
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                </button>
             </div>
             <div class="inline-drawer-content bb-folder-content" style="display:none;"></div>
         </div>
@@ -287,12 +291,22 @@ function createFolderElement(name, color = '#a855f7') {
     $('#extensions_settings').prepend(html);
 }
 
-$('body').off('click', '.bb-folder > .bb-folder-toggle').on('click', '.bb-folder > .bb-folder-toggle', function(e) {
-    if ($(e.target).closest('i, input').length) return; 
+function updateFolderCounts() {
+    $('.bb-folder').each(function() {
+        const count = $(this).children('.bb-folder-content').children().filter(function() {
+            return !$(this).hasClass('bb-folder') && isRealExtension(this);
+        }).length;
+        $(this).find('.bb-folder-count').first().text(count);
+    });
+}
+
+$('body').off('click', '.bb-folder-header > .bb-folder-toggle').on('click', '.bb-folder-header > .bb-folder-toggle', function() {
     const folder = $(this).closest('.bb-folder');
-    folder.toggleClass('open');
-    $(this).siblings('.inline-drawer-content').slideToggle(200);
-    $(this).find('.inline-drawer-icon').toggleClass('down up');
+    const isOpen = folder.toggleClass('open').hasClass('open');
+    $(this).attr('aria-expanded', String(isOpen));
+    const content = folder.children('.bb-folder-content').stop(true, true);
+    if (isOpen) content.slideDown(160);
+    else content.slideUp(160);
 });
 
 $('body').off('change', '.bb-color-picker').on('change', '.bb-color-picker', function() {
@@ -300,7 +314,6 @@ $('body').off('change', '.bb-color-picker').on('change', '.bb-color-picker', fun
     const folder = $(this).closest('.bb-folder');
     const color = $(this).val();
     folder.css('--folder-color', color);
-    folder.find('.bb-folder-title, .bb-folder-edit-main').css('color', color);
     saveLayoutMain();
 });
 
@@ -311,7 +324,8 @@ $('body').off('click', '.bb-folder-edit-main').on('click', '.bb-folder-edit-main
     const newName = prompt("Новое имя папки:", oldName);
     if (newName && newName.trim() && newName.trim() !== oldName) {
         folder.attr('data-name', newName.trim());
-        folder.find('.bb-folder-title').text('📁 ' + newName.trim());
+        folder.find('.bb-folder-title').text(newName.trim());
+        folder.find('.bb-folder-toggle').attr('title', newName.trim());
         saveLayoutMain({ [oldName]: newName.trim() });
     }
 });
@@ -388,6 +402,7 @@ function restoreLayout() {
 
         if (layout.left) processCol('#extensions_settings', layout.left);
         if (layout.right) processCol('#extensions_settings2', layout.right);
+        updateFolderCounts();
     });
 }
 
@@ -591,7 +606,6 @@ function openSorterModal() {
                     const realFolder = findFolderElement(title);
                     realFolder.css('--folder-color', color);
                     realFolder.find('.bb-color-picker').val(color);
-                    realFolder.find('.bb-folder-title, .bb-folder-edit-main').css('color', color);
 
                     realCol.append(realFolder);
                     targetArray.push({ type: 'folder', title: title });
@@ -628,6 +642,7 @@ function openSorterModal() {
                 const fName = $(this).attr('data-name');
                 if (!layout.folders[fName]) $(this).remove();
             });
+            updateFolderCounts();
         });
 
         preserveMissingExtensions(layout, renamedFolders);
